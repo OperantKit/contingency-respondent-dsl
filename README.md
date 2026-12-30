@@ -2,109 +2,91 @@
 
 :jp: [日本語版 README](README.ja.md)
 
-contingency-respondent-dsl describes Pavlovian (respondent) conditioning procedures, such as blocking, overshadowing, latent inhibition, renewal, and reinstatement, as records with fixed field names that can be stored, compared, and exchanged as JSON. It is for researchers who keep respondent designs in configuration files, analysis pipelines, or tests. It extends [contingency-dsl](https://github.com/OperantKit/contingency-dsl), the procedure notation of [OperantKit](https://github.com/OperantKit).
+**Blocking, latent inhibition, renewal: a design of several stages, as one piece of data.** A notation, with its checks, that writes respondent conditioning procedures as a name and a fixed set of fields.
 
-**In short**
+<p align="center"><img src="docs/assets/blocking.svg" width="880" alt="A blocking design. phase1 pairs a light with shock for 40 trials, phase2 pairs a light and tone compound with shock for 20 trials, and test presents the tone alone for 10 trials"></p>
 
-- Each procedure has one fixed set of fields, so two labs that write down "blocking" produce the same record.
-- A missing, misspelled, or extra field raises an error instead of storing an incomplete design.
-- Records convert to and from plain dictionaries that follow the JSON Schema in `schema/`.
+<p align="center"><i>Blocking. The light comes to signal shock, the tone joins the light, and then the tone is tested alone. A <a href="docs/assets/make_blocking_figure.py">script</a> drew the figure from the data below.</i></p>
 
-## Installation
+- **Designs have names.** `Blocking`, `LatentInhibition`, `Renewal`: the name of the procedure is the type of the data.
+- **Everyone writes the same form.** Two labs that write down blocking get the same fields.
+- **A missing stage shows up before the experiment.** Forget the test, or misspell a field, and you get an error when the design is read.
+- **It becomes a list of trials.** Pass it to [contingency-respondent-py](https://github.com/OperantKit/contingency-respondent-py), and you see which CS and US to present, in order.
+- **It reads as a reference book, too.** Each procedure has a page with its definition, fields, and sources. [The page of each procedure →](spec/en/tier-b-primitives/_index.md)
 
-Python 3.11 or newer. The package is not on PyPI yet; install it from GitHub:
+## The design in the figure, as data
+
+```python
+from contingency_respondent_dsl import MissingFieldError, UnknownFieldError, parse_primitive, to_dict
+
+pair = {"type": "PairForwardDelay", "us": "shock", "isi": {"value": 10, "unit": "s"}, "cs_duration": {"value": 15, "unit": "s"}}
+blocking = {
+    "phase1": {**pair, "cs": "light"},
+    "phase2": {**pair, "cs": {"type": "Compound", "cs_list": ["light", "tone"]}},
+    "test": {"type": "Extinction", "cs": "tone"},
+    "phase1_trials": 40,
+    "phase2_trials": 20,
+    "test_trials": 10,
+}
+design = to_dict(parse_primitive("Blocking", keyword_args=blocking))
+print(design["type"], design["phase2"]["cs"]["cs_list"], design["phase2_trials"])
+# Blocking ['light', 'tone'] 20
+```
+
+`to_dict` gives a plain dictionary. Save it as JSON, and `from_dict` reads it back.
+
+## An incomplete design does not get through
+
+```python
+no_test = {key: value for key, value in blocking.items() if key != "test"}
+try:
+    parse_primitive("Blocking", keyword_args=no_test)
+except MissingFieldError as error:
+    print(error)
+# missing required keyword(s) for Blocking: ['test']
+
+try:
+    parse_primitive("Blocking", keyword_args={**blocking, "phase_2_trials": 20})
+except UnknownFieldError as error:
+    print(error)
+# unknown keyword(s) for Blocking: ['phase_2_trials']
+```
+
+## Procedures with names
+
+| Question | Procedures |
+|---|---|
+| How do cues compete? | `Blocking`, `Overshadowing`, `Overexpectation`, `SuperConditioning`, `RetrospectiveRevaluation` |
+| How is it learned that nothing will come? | `ConditionedInhibition`, `OccasionSetting`, `InhibitionOfDelay`, `SummationRetardationTest` |
+| What changes when a stimulus is met beforehand? | `LatentInhibition`, `USPreexposure` |
+| When does an extinguished response return? | `Renewal`, `Reinstatement`, `SpontaneousRecovery`, `LatentExtinction`, `PavlovianPREE`, `ContextualExtinction`, `ReconsolidationInterference` |
+| Does learning pass from one stimulus to another? | `HigherOrderConditioning`, `SensoryPreconditioning`, `Counterconditioning`, `MediatedConditioning` |
+| What about tastes, places, times, and similar stimuli? | `ConditionedTasteAversion`, `ContextualFearConditioning`, `PeakProcedure`, `StimulusGeneralization` |
+
+## Getting started
+
+Python 3.11 or newer. Install it from GitHub.
 
 ```bash
 pip install git+https://github.com/OperantKit/contingency-respondent-dsl
 ```
 
-It has no dependencies.
+Import it as `contingency_respondent_dsl`.
 
-## Example
+[contingency-dsl](https://github.com/OperantKit/contingency-dsl) writes a single pairing or extinction as a one-line expression, and this package builds them into stages.
 
-Build an ABA renewal procedure (Bouton & Bolles, 1979) from its fields, convert it to a JSON-ready dictionary and back, and see what happens when a required field is missing:
+## Good to know
 
-```python
-import json
+- Procedures are given as Python data or JSON. Text such as `Renewal(...)` cannot be read.
+- The checks cover the fields of the procedure. A misspelled `type` inside a stage is not checked.
+- The sources of `LatentExtinction` and `PavlovianPREE` still need to be verified, as their entries in the [index](spec/en/tier-b-primitives/_index.md) say.
 
-from contingency_respondent_dsl import MissingFieldError, from_dict, parse_primitive, to_dict
+## More
 
-# ABA renewal: CS-US pairing in context A, extinction in context B, test in context A.
-arguments = {
-    "acquisition": {"type": "PairForwardDelay", "cs": "tone", "us": "shock", "isi": {"value": 10, "unit": "s"}, "cs_duration": {"value": 15, "unit": "s"}},
-    "extinction": {"type": "Extinction", "cs": "tone"},
-    "test": {"type": "Extinction", "cs": "tone"},
-    "acquisition_context": "ctx_a",
-    "extinction_context": "ctx_b",
-    "test_context": "ctx_a",
-}
-node = parse_primitive("Renewal", keyword_args=arguments)
-ast = to_dict(node)  # plain dict, ready for json.dumps
-print(ast["type"], [ast[k] for k in ("acquisition_context", "extinction_context", "test_context")])
-# Renewal ['ctx_a', 'ctx_b', 'ctx_a']
-print(from_dict(json.loads(json.dumps(ast))) == node)  # True
+- [How it extends contingency-dsl, errors, and what is in this repository](docs/en/tier-b.md)
+- [Specification](spec/en/architecture.md)
+- [Notes for AI coding agents](AGENTS.md)
 
-incomplete = {k: v for k, v in arguments.items() if k != "test_context"}
-try:
-    parse_primitive("Renewal", keyword_args=incomplete)
-except MissingFieldError as error:
-    print(error)  # missing required keyword(s) for Renewal: ['test_context']
-```
+To work on this package, run `pip install -e ".[dev]"` and `pytest` in a clone.
 
-`parse_primitive` returns a frozen dataclass (`contingency_respondent_dsl.ast.Renewal` here). An unknown procedure name raises `UnknownPrimitiveError`, a positional argument raises `ArityError`, and an unexpected field raises `UnknownFieldError`. Durations are written as `{"value": 15, "unit": "s"}` or `(15, "s")`; a value that is not positive, or a unit other than `ms`, `s`, `min`, `h`, raises `ValueError`.
-
-## Procedures
-
-| Family | Identifiers |
-|---|---|
-| Acquisition and higher-order | `HigherOrderConditioning`, `SensoryPreconditioning`, `Counterconditioning` |
-| Cue competition | `Blocking`, `Overshadowing`, `Overexpectation`, `SuperConditioning`, `RetrospectiveRevaluation` |
-| Inhibitory learning | `ConditionedInhibition`, `OccasionSetting`, `InhibitionOfDelay`, `SummationRetardationTest` |
-| Preexposure | `LatentInhibition`, `USPreexposure` |
-| Extinction and recovery | `Renewal`, `Reinstatement`, `SpontaneousRecovery`, `LatentExtinction`, `PavlovianPREE`, `ContextualExtinction`, `ReconsolidationInterference` |
-| Specialized procedures | `ConditionedTasteAversion`, `StimulusGeneralization`, `ContextualFearConditioning`, `PeakProcedure`, `MediatedConditioning` |
-
-Each procedure has its own page with an operational definition, its fields, and its primary citations; start from the [index](spec/en/tier-b-primitives/_index.md).
-
-## Relationship to contingency-dsl
-
-contingency-dsl keeps its respondent layer small: pairing (`Pair.*`), `Extinction`, `CSOnly`, `USOnly`, `Contingency`, `TrulyRandom`, `ExplicitlyUnpaired`, `Compound`, `Serial`, `ITI`, and `Differential` (the "Tier A" primitives). Procedures that combine several of these over phases, such as the ones above (the "Tier B" primitives), are added through a single extension point in the Core respondent grammar, without changing that grammar:
-
-```ebnf
-ExtensionRespondentPrimitive ::= Identifier "(" ArgList? ")"
-```
-
-`contingency-respondent-dsl` is the first and canonical consumer of this extension point. Programs that use only the Core respondent primitives are unaffected by it.
-
-## What is in this repository
-
-- `spec/en/`, `spec/ja/`: the specification (architecture, how it plugs into Core, grammar, theory, one page per procedure)
-- `schema/`: the EBNF grammar of the procedures (`grammar.ebnf`), the JSON Schema of the records (`ast.schema.json`), and how a program loads the extension (`extension-registry.md`)
-- `conformance/tier-b/`: test cases in one file per procedure, each with an input string and the expected record
-- `src/contingency_respondent_dsl/`: the Python package (`parse_primitive`, `to_dict`, `from_dict`, `register`)
-
-## Limitations
-
-- This package does not read DSL text. It starts from the procedure name and its already-evaluated fields; reading text such as `Renewal(acquisition = ..., ...)` is the job of the Core parser [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py). contingency-dsl-py does not parse these identifiers, and `TierBExtension` cannot be passed to its `ExtensionRegistry` as it is (it has no `annotation_keywords`), so text cannot be read end to end with the two packages.
-- It describes procedures; it does not run sessions or simulate conditioning.
-- The primary sources for `LatentExtinction` and `PavlovianPREE` are marked in the [index](spec/en/tier-b-primitives/_index.md) as requiring verification.
-
-## For contributors
-
-```bash
-git clone https://github.com/OperantKit/contingency-respondent-dsl
-cd contingency-respondent-dsl
-mise exec -- python -m venv .venv
-.venv/bin/python -m pip install -e ".[dev]"
-.venv/bin/python -m pytest -q
-```
-
-The tests do not need contingency-dsl-py. Every `python` block in this README and in `README.ja.md` is run by `tests/test_readme_examples.py`. Notes for AI coding agents are in [AGENTS.md](AGENTS.md).
-
-## References
-
-- Bouton, M. E., & Bolles, R. C. (1979). Contextual control of the extinction of conditioned fear. *Learning and Motivation*, 10(4), 445–466. https://doi.org/10.1016/0023-9690(79)90057-2
-
-## Citation and license
-
-Cite this package with [CITATION.cff](CITATION.cff). MIT License; see [LICENSE](LICENSE).
+To cite this package, use [CITATION.cff](CITATION.cff). MIT License. See [LICENSE](LICENSE).

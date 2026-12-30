@@ -43,7 +43,7 @@ Installation and a runnable example are in
 
 ## Where to start
 
-- **Overview of what lives where:** [`../../README.md`](../../README.md).
+- **Overview of what lives where:** [How it fits with contingency-dsl](tier-b.md).
 - **Architecture and how this plugs into Core:**
   [`../../spec/en/architecture.md`](../../spec/en/architecture.md).
 - **Extension-point contract:**

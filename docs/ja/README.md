@@ -39,7 +39,7 @@ Core に接続され、Core アーキテクチャに新しい層を追加しな�
 
 ## 最初に読むべき場所
 
-- **どこに何があるかの概観:** [`../../README.md`](../../README.md)。
+- **どこに何があるかの概観:** [contingency-dsl との関係](tier-b.md)。
 - **アーキテクチャと Core への接続方法:**
   [`../../spec/ja/architecture.md`](../../spec/ja/architecture.md)。
 - **拡張ポイント契約:**

@@ -47,4 +47,4 @@ Use behavior-analytic terms: *conditioned stimulus (CS)* and *unconditioned stim
 - The tests do not need contingency-dsl-py or a contingency-dsl checkout; fixtures live in this repository under `conformance/tier-b/`.
 - Changes must stay additive with respect to Core. Do not write version markers or changelog entries in tracked files.
 - `README.md` (English) is canonical; keep `README.ja.md` in sync in the same commit. Likewise `spec/en/` and `spec/ja/`.
-- Every `python` code block in the READMEs is executed by `tests/test_readme_examples.py`.
+- Every `python` code block in the READMEs is executed by `tests/test_readme_examples.py`. Details go in `docs/`, not in the README.

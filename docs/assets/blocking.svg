@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" role="img">
+<rect width="880" height="250" rx="12" fill="#f6f8fa"/>
+<text x="96" y="106" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" fill="#bf8700" text-anchor="end">light</text>
+<path d="M116 116H852" stroke="#d0d7de"/>
+<text x="96" y="156" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" fill="#0969da" text-anchor="end">tone</text>
+<path d="M116 166H852" stroke="#d0d7de"/>
+<text x="96" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" fill="#cf222e" text-anchor="end">shock</text>
+<path d="M116 216H852" stroke="#d0d7de"/>
+<text x="234" y="44" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#1f2328" text-anchor="middle">phase1</text>
+<text x="234" y="66" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="400" fill="#57606a" text-anchor="middle">40 trials</text>
+<rect x="140" y="86" width="180" height="28" rx="4" fill="#bf8700"/>
+<rect x="260.0" y="186" width="60" height="28" rx="4" fill="#cf222e"/>
+<text x="482" y="44" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#1f2328" text-anchor="middle">phase2</text>
+<text x="482" y="66" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="400" fill="#57606a" text-anchor="middle">20 trials</text>
+<path d="M358 30V226" stroke="#afb8c1" stroke-dasharray="4 5"/>
+<rect x="388" y="86" width="180" height="28" rx="4" fill="#bf8700"/>
+<rect x="388" y="136" width="180" height="28" rx="4" fill="#0969da"/>
+<rect x="508.0" y="186" width="60" height="28" rx="4" fill="#cf222e"/>
+<text x="730" y="44" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#1f2328" text-anchor="middle">test</text>
+<text x="730" y="66" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="400" fill="#57606a" text-anchor="middle">10 trials</text>
+<path d="M606 30V226" stroke="#afb8c1" stroke-dasharray="4 5"/>
+<rect x="636" y="136" width="180" height="28" rx="4" fill="#0969da"/>
+</svg>
