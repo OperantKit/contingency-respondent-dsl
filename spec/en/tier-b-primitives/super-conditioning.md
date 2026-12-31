@@ -29,8 +29,9 @@ larger than for a novel compound, giving X extra asymptotic strength.
 ```
 SuperConditioning(
     phase1_inhibitor = ConditionedInhibition(
-        training = Pair.ForwardDelay(a, shock, isi=10-s, cs_duration=15-s),
-        test     = Extinction(i),
+        excitor = a, inhibitor = i, us = shock,
+        test    = Extinction(i),
+        isi = 10-s, cs_duration = 15-s,
         training_trials = 40
     ),
     phase2_target = Pair.ForwardDelay(Compound([i, x]), shock,

@@ -175,11 +175,15 @@
       "type": "object",
       "properties": {
         "type": { "const": "ConditionedInhibition" },
-        "training": { "$ref": "#/$defs/RespondentExpr" },
-        "test":     { "$ref": "#/$defs/RespondentExpr" },
+        "excitor":     { "$ref": "#/$defs/StimulusRef" },
+        "inhibitor":   { "$ref": "#/$defs/StimulusRef" },
+        "us":          { "$ref": "#/$defs/StimulusRef" },
+        "test":        { "$ref": "#/$defs/RespondentExpr" },
+        "isi":         { "$ref": "#/$defs/Duration" },
+        "cs_duration": { "$ref": "#/$defs/Duration" },
         "training_trials": { "type": "integer", "minimum": 0 }
       },
-      "required": ["type", "training", "test"],
+      "required": ["type", "excitor", "inhibitor", "us", "test"],
       "additionalProperties": false
     },
 
@@ -299,11 +303,11 @@
       "properties": {
         "type": { "const": "LatentExtinction" },
         "acquisition": { "$ref": "#/$defs/RespondentExpr" },
-        "preexposure": { "$ref": "#/$defs/RespondentExpr" },
+        "context":     { "$ref": "#/$defs/ContextRef" },
         "test":        { "$ref": "#/$defs/RespondentExpr" },
         "preexposure_trials": { "type": "integer", "minimum": 0 }
       },
-      "required": ["type", "acquisition", "preexposure", "test"],
+      "required": ["type", "acquisition", "context", "test"],
       "additionalProperties": false
     },
 

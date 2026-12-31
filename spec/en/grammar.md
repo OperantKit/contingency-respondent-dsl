@@ -102,8 +102,12 @@ RetrospectiveRevaluationExpr ::=
 
 ```ebnf
 ConditionedInhibitionExpr ::=
-    "ConditionedInhibition" "(" "training" "=" RespondentExpr
+    "ConditionedInhibition" "(" "excitor" "=" StimulusRef
+                               "," "inhibitor" "=" StimulusRef
+                               "," "us" "=" StimulusRef
                                "," "test" "=" RespondentExpr
+                               ("," "isi" "=" Duration)?
+                               ("," "cs_duration" "=" Duration)?
                                ("," "training_trials" "=" Number)? ")"
 
 OccasionSettingExpr ::=
@@ -174,7 +178,7 @@ SpontaneousRecoveryExpr ::=
 
 LatentExtinctionExpr ::=
     "LatentExtinction" "(" "acquisition" "=" RespondentExpr
-                          "," "preexposure" "=" RespondentExpr
+                          "," "context" "=" ContextRef
                           "," "test" "=" RespondentExpr
                           ("," "preexposure_trials" "=" Number)? ")"
 

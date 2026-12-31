@@ -80,10 +80,18 @@ def _readme_nodes() -> list[tuple[str, dict[str, Any]]]:
     return out
 
 
-# conditioned-inhibition puts Pair expressions in a Serial, which Core's
-# Serial (a list of stimulus references) cannot hold; that fixture needs a
-# different Core expression, decided separately.
-_KNOWN_SHAPE_GAPS = {"conditioned-inhibition.json::conditioned-inhibition-basic.training"}
+# Pairings whose CS is a compound. Core's ``cs`` of a pairing is a stimulus
+# reference, so these are not compared with Core. A new one has to be added
+# here on purpose.
+COMPOUND_CS = {
+    "blocking.json::blocking-basic.phase2",
+    "overexpectation.json::overexpectation-basic.phase2_compound",
+    "overshadowing.json::overshadowing-basic.training",
+    "retrospective-revaluation.json::retrospective-revaluation-backward-blocking.phase1_compound",
+    "retrospective-revaluation.json::"
+    "retrospective-revaluation-recovery-from-overshadowing.phase1_compound",
+    "super-conditioning.json::super-conditioning-basic.phase2_target",
+}
 
 NODES = _fixture_nodes() + _readme_nodes()
 
@@ -104,16 +112,23 @@ def test_type_is_core_or_tier_b(where: str, node: dict[str, Any]) -> None:
 
 @pytest.mark.parametrize(
     ("where", "node"),
-    [
-        pytest.param(
-            w, n,
-            marks=pytest.mark.xfail(strict=True, reason="Serial holding Pair expressions"),
-        ) if w in _KNOWN_SHAPE_GAPS else (w, n)
-        for w, n in NODES
-        if n["type"] in CORE_REQUIRED
-    ],
+    [(w, n) for w, n in NODES if n["type"] in CORE_REQUIRED],
     ids=[w for w, n in NODES if n["type"] in CORE_REQUIRED],
 )
 def test_core_node_has_core_required_fields(where: str, node: dict[str, Any]) -> None:
     missing = [f for f in CORE_REQUIRED[node["type"]] if f not in node]
     assert not missing, f"{where}: {node['type']} lacks Core's required {missing}"
+
+
+def test_the_pairings_with_a_compound_cs_are_the_known_ones() -> None:
+    found = {
+        where
+        for where, node in NODES
+        if node["type"] in CORE_REQUIRED and isinstance(node.get("cs"), dict)
+    }
+    assert found == COMPOUND_CS
+
+
+def test_no_trials_is_not_a_presentation() -> None:
+    # Core gives ``trials`` a minimum of 1.
+    assert [w for w, n in NODES if n.get("trials") == 0] == []

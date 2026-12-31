@@ -2,7 +2,7 @@
 
 ## DSL spelling
 
-`LatentExtinction(acquisition=<RespondentExpr>, preexposure=<RespondentExpr>,
+`LatentExtinction(acquisition=<RespondentExpr>, context=<ContextRef>,
                  test=<RespondentExpr>,
                  preexposure_trials?=<Number>)`
 
@@ -10,8 +10,8 @@
 
 A three-phase procedure. **Phase 1 (acquisition):** CS–US pairing.
 **Phase 2 (preexposure / context exposure):** the animal is exposed to
-the training context *without* the CS and without the US, for an
-extended period. **Phase 3 (test):** the CS is presented; the CR is
+`context`, normally the training context, *without* the CS and without
+the US, for an extended period. **Phase 3 (test):** the CS is presented; the CR is
 reduced relative to a no-Phase-2 control. The classic literature
 (Seward & Levy, 1949) reports the effect for instrumental responding;
 the Pavlovian analog treats it as context-specific weakening of
@@ -22,16 +22,16 @@ retrieval, consistent with Bouton (2004)'s retrieval theory.
 | Name | Type | Description |
 |---|---|---|
 | `acquisition` | `RespondentExpr` | CS–US pairing. |
-| `preexposure` | `RespondentExpr` | Context exposure without CS or US; typically represented as a context-only phase. |
+| `context` | `ContextRef` | The context of Phase 2, in which neither CS nor US is presented. |
 | `test` | `RespondentExpr` | Test of the CS. |
-| `preexposure_trials` | `Number` (optional) | Number or duration of preexposure sessions. |
+| `preexposure_trials` | `Number` (optional) | Number of exposure sessions in Phase 2. |
 
 ## Example
 
 ```
 LatentExtinction(
     acquisition = Pair.ForwardDelay(tone, shock, isi=10-s, cs_duration=15-s),
-    preexposure = CSOnly(context_a, trials=0),  -- schematic: Phase represents context-only exposure
+    context     = "context_a",
     test        = Extinction(tone),
     preexposure_trials = 30
 )

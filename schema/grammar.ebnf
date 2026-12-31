@@ -116,8 +116,12 @@ retrospective_revaluation_expr ::=
 ; === Inhibitory-learning family ===
 
 conditioned_inhibition_expr ::=
-    "ConditionedInhibition" "(" "training" "=" respondent_expr
+    "ConditionedInhibition" "(" "excitor" "=" stimulus_ref
+                               "," "inhibitor" "=" stimulus_ref
+                               "," "us" "=" stimulus_ref
                                "," "test" "=" respondent_expr
+                               ("," "isi" "=" duration)?
+                               ("," "cs_duration" "=" duration)?
                                ("," "training_trials" "=" number)? ")"
 
 occasion_setting_expr ::=
@@ -180,7 +184,7 @@ spontaneous_recovery_expr ::=
 
 latent_extinction_expr ::=
     "LatentExtinction" "(" "acquisition" "=" respondent_expr
-                          "," "preexposure" "=" respondent_expr
+                          "," "context" "=" context_ref
                           "," "test" "=" respondent_expr
                           ("," "preexposure_trials" "=" number)? ")"
 

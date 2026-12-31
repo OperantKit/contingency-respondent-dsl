@@ -88,7 +88,7 @@ def test_tier_b_extension_surface():
 
     node = ext.parse_primitive(
         "ConditionedInhibition", None,
-        {"training": "trn", "test": "tst"},
+        {"excitor": "a", "inhibitor": "i", "us": "shock", "test": "tst"},
     )
     assert isinstance(node, tier_b_ast.ConditionedInhibition)
 

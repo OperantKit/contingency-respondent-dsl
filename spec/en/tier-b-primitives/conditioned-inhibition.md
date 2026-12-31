@@ -2,14 +2,16 @@
 
 ## DSL spelling
 
-`ConditionedInhibition(training=<RespondentExpr>, test=<RespondentExpr>,
+`ConditionedInhibition(excitor=<StimulusRef>, inhibitor=<StimulusRef>,
+                      us=<StimulusRef>, test=<RespondentExpr>,
+                      isi?=<Duration>, cs_duration?=<Duration>,
                       training_trials?=<Number>)`
 
 ## Operational definition
 
-A two-element training with two compound types. **Training:** trials of
-two kinds are intermixed — (a) CS A paired with US (A+) and (b) compound
-AI *without* US (AI−). After training, A elicits a CR, but the presence
+**Training:** trials of two kinds are intermixed — (a) the excitor A alone,
+paired with the US (A+), and (b) A and the inhibitor I together, *without*
+the US (AI−). Whatever runs the program decides the order of the trials. After training, A elicits a CR, but the presence
 of I on AI− trials inhibits that CR. **Test:** a conditioned-inhibition
 test (summation or retardation; see `SummationRetardationTest`) confirms
 that I has acquired negative associative strength.
@@ -18,29 +20,30 @@ that I has acquired negative associative strength.
 
 | Name | Type | Description |
 |---|---|---|
-| `training` | `RespondentExpr` | Intermixed A+ and AI− trials. A `Serial` or `Phase` expression is typical in a full program, but any `RespondentExpr` that the surrounding Phase structure can interpret is accepted. |
-| `test` | `RespondentExpr` | Summation or retardation test. For summation, this is typically `Extinction(Compound([excitor, i]))` or similar. |
+| `excitor` | `StimulusRef` | The stimulus paired with the US when it is alone (A). |
+| `inhibitor` | `StimulusRef` | The stimulus whose presence with A signals that the US does not come (I). |
+| `us` | `StimulusRef` | The US of the A+ trials. |
+| `test` | `RespondentExpr` | Test of I: a summation or retardation test (`SummationRetardationTest`), or I alone (`Extinction(i)`). |
+| `isi` | `Duration` (optional) | From CS onset to US onset on A+ trials. |
+| `cs_duration` | `Duration` (optional) | How long the CS lasts, on both kinds of trial. |
 | `training_trials` | `Number` (optional) | Total number of training trials (across both trial types). |
 
 ## Example
 
 ```
 ConditionedInhibition(
-    training = Serial(
-        [Pair.ForwardDelay(a, shock, isi=10-s, cs_duration=15-s),
-         Pair.ForwardDelay(Compound([a, i]), nothing,
-                            isi=10-s, cs_duration=15-s)],
-        isi=30-s
-    ),
-    test = Extinction(i),
+    excitor     = a,
+    inhibitor   = i,
+    us          = shock,
+    test        = Extinction(i),
+    isi         = 10-s,
+    cs_duration = 15-s,
     training_trials = 80
 )
 ```
 
-Note: the full conditioned-inhibition paradigm typically requires the
-surrounding Phase structure to deliver A+ and AI− trials in randomized
-order. The `Serial` form above is a schematic; production programs
-typically express the intermixing at the Phase level.
+A program that gives A+ and AI− trials different times, or fixes their order,
+writes the trials as phases instead.
 
 ## Primary citation
 

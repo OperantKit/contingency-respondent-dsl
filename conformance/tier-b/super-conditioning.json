@@ -2,19 +2,17 @@
   {
     "id": "super-conditioning-basic",
     "comment": "Rescorla (1971): first establish I as conditioned inhibitor, then compound IX with US.",
-    "input": "SuperConditioning(phase1_inhibitor = ConditionedInhibition(training = Pair.ForwardDelay(a, shock, isi=10-s, cs_duration=15-s), test = Extinction(i), training_trials = 40), phase2_target = Pair.ForwardDelay(Compound([i, x]), shock, isi=10-s, cs_duration=15-s), test = Extinction(x))",
+    "input": "SuperConditioning(phase1_inhibitor = ConditionedInhibition(excitor = a, inhibitor = i, us = shock, test = Extinction(i), isi = 10-s, cs_duration = 15-s, training_trials = 40), phase2_target = Pair.ForwardDelay(Compound([i, x]), shock, isi=10-s, cs_duration=15-s), test = Extinction(x))",
     "expected_ast": {
       "type": "SuperConditioning",
       "phase1_inhibitor": {
         "type": "ConditionedInhibition",
-        "training": {
-          "type": "PairForwardDelay",
-          "cs": "a",
-          "us": "shock",
-          "isi": {"value": 10, "unit": "s"},
-          "cs_duration": {"value": 15, "unit": "s"}
-        },
+        "excitor": "a",
+        "inhibitor": "i",
+        "us": "shock",
         "test": {"type": "Extinction", "cs": "i"},
+        "isi": {"value": 10, "unit": "s"},
+        "cs_duration": {"value": 15, "unit": "s"},
         "training_trials": 40
       },
       "phase2_target": {

@@ -2,13 +2,16 @@
 
 ## DSL 綴り
 
-`ConditionedInhibition(training=<RespondentExpr>, test=<RespondentExpr>,
+`ConditionedInhibition(excitor=<StimulusRef>, inhibitor=<StimulusRef>,
+                      us=<StimulusRef>, test=<RespondentExpr>,
+                      isi?=<Duration>, cs_duration?=<Duration>,
                       training_trials?=<Number>)`
 
 ## 操作的定義
 
-二種類の複合試行をもつ二要素訓練。**訓練:** 二種類の試行が混在する
-— (a) CS A を US と対提示 (A+) (b) 複合 AI を *US なし* で提示 (AI−)。
+**訓練:** 二種類の試行が混在する — (a) 興奮子 A を単独で US と対提示
+(A+) (b) A と抑制子 I を同時に、*US なし* で提示 (AI−)。試行の順序は、
+プログラムを実行する側が決める。
 訓練後、A は CR を誘発するが、AI− 試行の I の存在はその CR を抑制する。
 **テスト:** 条件性抑制テスト（加算性または遅延学習。`SummationRetardationTest`
 を参照）が、I が負の連合強度を獲得したことを確認する。
@@ -17,28 +20,30 @@
 
 | 名前 | 型 | 説明 |
 |---|---|---|
-| `training` | `RespondentExpr` | A+ と AI− を混在させた訓練。完全なプログラムでは `Serial` や `Phase` 式が典型的だが、周囲の Phase 構造が解釈できるものであれば任意の `RespondentExpr` を受ける。 |
-| `test` | `RespondentExpr` | 加算性または遅延学習テスト。加算性の場合は典型的に `Extinction(Compound([excitor, i]))` など。 |
+| `excitor` | `StimulusRef` | 単独のときに US と対提示される刺激 (A)。 |
+| `inhibitor` | `StimulusRef` | A と一緒に出ると US が来ないことを知らせる刺激 (I)。 |
+| `us` | `StimulusRef` | A+ 試行の US。 |
+| `test` | `RespondentExpr` | I のテスト。加算性または遅延学習テスト (`SummationRetardationTest`)、または I 単独 (`Extinction(i)`)。 |
+| `isi` | `Duration`（任意） | A+ 試行での CS の開始から US の開始まで。 |
+| `cs_duration` | `Duration`（任意） | CS の長さ。両方の試行に共通。 |
 | `training_trials` | `Number`（任意） | 訓練試行の総数（両試行種類を合算）。 |
 
 ## 例
 
 ```
 ConditionedInhibition(
-    training = Serial(
-        [Pair.ForwardDelay(a, shock, isi=10-s, cs_duration=15-s),
-         Pair.ForwardDelay(Compound([a, i]), nothing,
-                            isi=10-s, cs_duration=15-s)],
-        isi=30-s
-    ),
-    test = Extinction(i),
+    excitor     = a,
+    inhibitor   = i,
+    us          = shock,
+    test        = Extinction(i),
+    isi         = 10-s,
+    cs_duration = 15-s,
     training_trials = 80
 )
 ```
 
-注意: 完全な条件性抑制パラダイムは通常、周囲の Phase 構造が A+ 試行と
-AI− 試行をランダム順序で配送することを要求する。上記の `Serial` 形式は
-概略である。実運用プログラムは通常、試行の混在を Phase レベルで表現する。
+A+ 試行と AI− 試行の時間を変えるプログラムや、順序を固定するプログラムは、
+試行を相として書く。
 
 ## 一次出典
 

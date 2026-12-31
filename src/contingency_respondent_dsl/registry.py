@@ -124,6 +124,7 @@ _WRAPPED_TYPE = "External"
 # from JSON) into the dataclass field type. This is intentionally narrow:
 # nested ``RespondentExpr`` fields are passed through unchanged.
 _DURATION_FIELDS: dict[str, frozenset[str]] = {
+    "ConditionedInhibition": frozenset({"cs_duration", "isi"}),
     "InhibitionOfDelay": frozenset({"cs_duration", "isi"}),
     "SpontaneousRecovery": frozenset({"retention_interval"}),
     "ReconsolidationInterference": frozenset({"interference_window"}),

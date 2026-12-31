@@ -134,8 +134,12 @@ class RetrospectiveRevaluation:
 
 @dataclass(frozen=True)
 class ConditionedInhibition:
-    training: RespondentExpr
+    excitor: StimulusRef
+    inhibitor: StimulusRef
+    us: StimulusRef
     test: RespondentExpr
+    isi: Duration | None = None
+    cs_duration: Duration | None = None
     training_trials: int | None = None
 
 
@@ -242,7 +246,7 @@ class SpontaneousRecovery:
 @dataclass(frozen=True)
 class LatentExtinction:
     acquisition: RespondentExpr
-    preexposure: RespondentExpr
+    context: ContextRef
     test: RespondentExpr
     preexposure_trials: int | None = None
 

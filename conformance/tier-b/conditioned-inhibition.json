@@ -1,33 +1,35 @@
 [
   {
     "id": "conditioned-inhibition-basic",
-    "comment": "Rescorla (1969) Pavlovian conditioned inhibition: schematic; production programs typically intermix A+ and AI- at the Phase level.",
-    "input": "ConditionedInhibition(training = Serial([Pair.ForwardDelay(a, shock, isi=10-s, cs_duration=15-s), Pair.ForwardDelay(Compound([a, i]), nothing, isi=10-s, cs_duration=15-s)], isi=30-s), test = Extinction(i), training_trials = 80)",
+    "comment": "Rescorla (1969) Pavlovian conditioned inhibition: A+ and AI- trials intermixed, then I alone.",
+    "input": "ConditionedInhibition(excitor = a, inhibitor = i, us = shock, test = Extinction(i), isi = 10-s, cs_duration = 15-s, training_trials = 80)",
     "expected_ast": {
       "type": "ConditionedInhibition",
-      "training": {
-        "type": "Serial",
-        "elements": [
-          {
-            "type": "PairForwardDelay",
-            "cs": "a",
-            "us": "shock",
-            "isi": {"value": 10, "unit": "s"},
-            "cs_duration": {"value": 15, "unit": "s"}
-          },
-          {
-            "type": "PairForwardDelay",
-            "cs": {"type": "Compound", "cs_list": ["a", "i"]},
-            "us": "nothing",
-            "isi": {"value": 10, "unit": "s"},
-            "cs_duration": {"value": 15, "unit": "s"}
-          }
-        ],
-        "isi": {"value": 30, "unit": "s"}
-      },
+      "excitor": "a",
+      "inhibitor": "i",
+      "us": "shock",
       "test": {"type": "Extinction", "cs": "i"},
+      "isi": {"value": 10, "unit": "s"},
+      "cs_duration": {"value": 15, "unit": "s"},
       "training_trials": 80
+    }
+  },
+  {
+    "id": "conditioned-inhibition-required-only",
+    "comment": "The times and the number of trials are optional.",
+    "input": "ConditionedInhibition(excitor = a, inhibitor = i, us = shock, test = SummationRetardationTest(inhibitor = i, excitor = b, us = shock, mode = Summation))",
+    "expected_ast": {
+      "type": "ConditionedInhibition",
+      "excitor": "a",
+      "inhibitor": "i",
+      "us": "shock",
+      "test": {
+        "type": "SummationRetardationTest",
+        "inhibitor": "i",
+        "excitor": "b",
+        "us": "shock",
+        "mode": "Summation"
+      }
     }
   }
 ]
-
