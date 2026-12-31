@@ -29,7 +29,8 @@ interoperability with the Core naming conventions.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import difflib
+from dataclasses import dataclass, replace
 from typing import Any, Callable, Mapping
 
 from . import ast as _ast
@@ -74,7 +75,7 @@ class TierBError(Exception):
 
 
 class UnknownPrimitiveError(TierBError):
-    """Identifier is not a registered Tier B primitive (``UNKNOWN_EXTENSION_PRIMITIVE``)."""
+    """Name is not a known procedure or expression (``UNKNOWN_EXTENSION_PRIMITIVE``)."""
 
 
 class ArityError(TierBError):
@@ -89,7 +90,7 @@ class MissingFieldError(TierBError):
     """Required keyword argument was omitted (``MISSING_FIELD``)."""
 
 
-class UnknownFieldError(TierBError):
+class UnknownFieldError(TierBError, ValueError):
     """Unknown keyword argument supplied (``UNKNOWN_FIELD``)."""
 
 
@@ -102,6 +103,20 @@ PRIMITIVE_REGISTRY: Mapping[str, type] = {
     cls.__name__: cls for cls in TIER_B_PRIMITIVES
 }
 """Identifier → AST class. Exactly the 26 Tier B primitives."""
+
+
+CORE_NODE_TYPES: frozenset[str] = frozenset({
+    "PairForwardDelay", "PairForwardTrace", "PairSimultaneous", "PairBackward",
+    "Extinction", "CSOnly", "USOnly", "Contingency", "TrulyRandom",
+    "ExplicitlyUnpaired", "Compound", "Serial", "ITI", "Differential",
+    # A name bound with ``let``, an annotated expression, and a call into an
+    # imported module can stand where Core reads a respondent expression.
+    "IdentifierRef", "AnnotatedSchedule", "ExtensionCall",
+})
+"""The ``type`` names Core gives to the expressions a procedure can hold."""
+
+# What ``to_dict`` writes for an object it cannot serialize.
+_WRAPPED_TYPE = "External"
 
 
 # Per-primitive field promotion rules. Certain keyword arguments must be
@@ -175,6 +190,37 @@ class TierBRegistry:
     """
 
     _dispatch: Mapping[str, Callable[..., Any]]
+    node_types: frozenset[str] = CORE_NODE_TYPES
+    """``type`` names accepted inside a procedure besides the primitives."""
+
+    def with_node_types(self, *names: str) -> "TierBRegistry":
+        """Return a copy that also accepts expressions of the given types."""
+        return replace(self, node_types=self.node_types | set(names))
+
+    def check_node_types(self, value: Any, where: str = "") -> None:
+        """Raise unless every dict with a ``type`` inside *value* has a known one.
+
+        Raises:
+            UnknownPrimitiveError: names the place and the closest known type.
+        """
+        if isinstance(value, Mapping):
+            if "type" in value:
+                self._check_node_type(value["type"], where)
+            for key, inner in value.items():
+                self.check_node_types(inner, f"{where}.{key}" if where else str(key))
+        elif isinstance(value, (list, tuple)):
+            for i, inner in enumerate(value):
+                self.check_node_types(inner, f"{where}[{i}]")
+
+    def _check_node_type(self, name: Any, where: str) -> None:
+        known = self.node_types | self.keywords | {_WRAPPED_TYPE}
+        if isinstance(name, str) and name in known:
+            return
+        by_lower = {k.lower(): k for k in sorted(known - {_WRAPPED_TYPE})}
+        close = difflib.get_close_matches(str(name).lower(), by_lower, n=1)
+        hint = f"; did you mean '{by_lower[close[0]]}'?" if close else ""
+        place = f"{where}: " if where else ""
+        raise UnknownPrimitiveError(f"{place}unknown type {name!r}{hint}")
 
     @staticmethod
     def default() -> "TierBRegistry":
@@ -203,6 +249,9 @@ class TierBRegistry:
                 keyword-only in every production).
             MissingFieldError: a required keyword is absent.
             UnknownFieldError: an unexpected keyword is supplied.
+
+        ``UnknownPrimitiveError`` is also raised for an expression inside an
+        argument whose ``type`` is not known (see :meth:`with_node_types`).
         """
         if name not in self._dispatch:
             raise UnknownPrimitiveError(
@@ -220,6 +269,7 @@ class TierBRegistry:
         kwargs = dict(keyword_args or {})
         cls = self._dispatch[name]
 
+        self.check_node_types(kwargs)
         coerced = _prepare_kwargs(name, kwargs)
 
         # Delegate field-existence/arity validation to the dataclass

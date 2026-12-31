@@ -12,7 +12,7 @@ ExtensionRespondentPrimitive ::= Identifier "(" ArgList? ")"
 
 ## Errors and durations
 
-`parse_primitive` returns a frozen dataclass (`contingency_respondent_dsl.ast.Renewal` in the README example). An unknown procedure name raises `UnknownPrimitiveError`, a positional argument raises `ArityError`, and an unexpected field raises `UnknownFieldError`. Durations are written as `{"value": 15, "unit": "s"}` or `(15, "s")`; a value that is not positive, or a unit other than `ms`, `s`, `min`, `h`, raises `ValueError`.
+`parse_primitive` returns a frozen dataclass (`contingency_respondent_dsl.ast.Renewal` in the README example). An unknown procedure name raises `UnknownPrimitiveError`, a positional argument raises `ArityError`, and an unexpected field raises `UnknownFieldError`. A misspelled `type` inside a stage also raises `UnknownPrimitiveError`, with the place and the closest known name. `from_dict` refuses an unexpected field too, and checks each `type` when you pass `registry=DEFAULT_REGISTRY`. To use an expression type that your own program defines, pass `registry=DEFAULT_REGISTRY.with_node_types("YourType")` to either function. Durations are written as `{"value": 15, "unit": "s"}` or `(15, "s")`; a value that is not positive, or a unit other than `ms`, `s`, `min`, `h`, raises `ValueError`.
 
 ## What is in this repository
 

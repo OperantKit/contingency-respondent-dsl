@@ -18,10 +18,13 @@ Nested ``RespondentExpr`` fields are:
 from __future__ import annotations
 
 from dataclasses import fields, is_dataclass
-from typing import Any, Mapping
+from typing import TYPE_CHECKING, Any, Mapping
 
 from . import ast as _ast
 from .ast import Duration, TIER_B_PRIMITIVES
+
+if TYPE_CHECKING:
+    from .registry import TierBRegistry
 
 
 _PRIMITIVE_TYPES: dict[str, type] = {cls.__name__: cls for cls in TIER_B_PRIMITIVES}
@@ -70,18 +73,28 @@ def to_dict(node: Any) -> Any:
     return {"type": "External", "repr": repr(node)}
 
 
-def from_dict(data: Any) -> Any:
+def from_dict(data: Any, *, registry: TierBRegistry | None = None) -> Any:
     """Reverse of :func:`to_dict` for Tier B nodes.
 
-    Non-Tier-B dicts (or dicts lacking a recognized ``type``) are returned
-    unchanged; this matches the serializer's treatment of external /
-    Tier A expressions as opaque.
+    Core expressions, and dicts without a ``type``, are returned unchanged. By
+    default so is a dict of an unknown ``type``, which another package may
+    define; with *registry*, every ``type`` must be one that the registry knows.
+
+    Raises:
+        UnknownFieldError: a Tier B node has a field its procedure lacks.
+        UnknownPrimitiveError: *registry* is given and does not know a ``type``.
     """
+    if registry is not None:
+        registry.check_node_types(data)
+    return _from_dict(data)
+
+
+def _from_dict(data: Any) -> Any:
     if data is None or isinstance(data, (str, int, float, bool)):
         return data
 
     if isinstance(data, list):
-        return [from_dict(x) for x in data]
+        return [_from_dict(x) for x in data]
 
     if isinstance(data, Mapping):
         t = data.get("type")
@@ -89,10 +102,13 @@ def from_dict(data: Any) -> Any:
             cls = _PRIMITIVE_TYPES[t]
             kwargs: dict[str, Any] = {}
             declared = {f.name for f in fields(cls)}  # type: ignore[arg-type]
+            unknown = set(data) - declared - {"type"}
+            if unknown:
+                from .registry import UnknownFieldError  # lazy to avoid cycle
+
+                raise UnknownFieldError(f"unknown field(s) for {t}: {sorted(unknown)}")
             for key, val in data.items():
                 if key == "type":
-                    continue
-                if key not in declared:
                     continue
                 # Per-field reconstruction
                 if _is_duration_field(cls, key):
@@ -100,11 +116,11 @@ def from_dict(data: Any) -> Any:
                 elif _is_tuple_field(cls, key):
                     kwargs[key] = tuple(val)
                 else:
-                    kwargs[key] = from_dict(val)
+                    kwargs[key] = _from_dict(val)
             return cls(**kwargs)
-        # Unknown dict — keep opaque (may be a Tier A expression that Core
+        # Not a Tier B node — keep opaque (may be a Tier A expression that Core
         # will reconstruct elsewhere) but still recurse into values.
-        return {k: from_dict(v) for k, v in data.items()}
+        return {k: _from_dict(v) for k, v in data.items()}
 
     return data
 

@@ -12,7 +12,7 @@ ExtensionRespondentPrimitive ::= Identifier "(" ArgList? ")"
 
 ## エラーと時間の書き方
 
-`parse_primitive` は変更できないデータクラス (README の例では `contingency_respondent_dsl.ast.Renewal`) を返します。未知の手続き名は `UnknownPrimitiveError`、位置引数は `ArityError`、想定外の項目は `UnknownFieldError` になります。時間は `{"value": 15, "unit": "s"}` か `(15, "s")` の形で書きます。値が正でない場合や、単位が `ms`・`s`・`min`・`h` 以外の場合は `ValueError` になります。
+`parse_primitive` は変更できないデータクラス (README の例では `contingency_respondent_dsl.ast.Renewal`) を返します。未知の手続き名は `UnknownPrimitiveError`、位置引数は `ArityError`、想定外の項目は `UnknownFieldError` になります。段階の中に書いた `type` の綴りが間違っているときも `UnknownPrimitiveError` になり、その場所と、いちばん近い正しい名前を示します。`from_dict` も想定外の項目を受け付けず、`registry=DEFAULT_REGISTRY` を渡せば `type` も検査します。自分のプログラムで定義した式の型を使うときは、どちらの関数にも `registry=DEFAULT_REGISTRY.with_node_types("YourType")` を渡します。時間は `{"value": 15, "unit": "s"}` か `(15, "s")` の形で書きます。値が正でない場合や、単位が `ms`・`s`・`min`・`h` 以外の場合は `ValueError` になります。
 
 ## このリポジトリの中身
 

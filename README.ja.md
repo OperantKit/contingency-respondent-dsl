@@ -78,7 +78,7 @@ import 名は `contingency_respondent_dsl` です。
 ## 知っておくこと
 
 - 手続きは Python のデータか JSON で渡します。`Renewal(...)` のような文字列は読めません。
-- 検査するのは手続きの項目です。段階の中に書いた `type` の綴りは検査しません。
+- 検査するのは、手続きの項目と、その中に書いた式の `type` です。`cs` など、Core の式のほかの項目は検査しません。
 - `LatentExtinction` と `PavlovianPREE` の出典は、[一覧](spec/ja/tier-b-primitives/_index.md)にあるとおり、まだ確認が要ります。
 
 ## さらに詳しく

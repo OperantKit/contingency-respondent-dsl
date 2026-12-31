@@ -78,7 +78,7 @@ Import it as `contingency_respondent_dsl`.
 ## Good to know
 
 - Procedures are given as Python data or JSON. Text such as `Renewal(...)` cannot be read.
-- The checks cover the fields of the procedure. A misspelled `type` inside a stage is not checked.
+- The checks cover the fields of the procedure and the `type` of every expression inside it. The other fields of a Core expression, such as `cs`, are not checked.
 - The sources of `LatentExtinction` and `PavlovianPREE` still need to be verified, as their entries in the [index](spec/en/tier-b-primitives/_index.md) say.
 
 ## More
