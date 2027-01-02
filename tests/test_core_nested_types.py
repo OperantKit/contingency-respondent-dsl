@@ -80,18 +80,18 @@ def _readme_nodes() -> list[tuple[str, dict[str, Any]]]:
     return out
 
 
-# Pairings whose CS is a compound. Core's ``cs`` of a pairing is a stimulus
-# reference, so these are not compared with Core. A new one has to be added
-# here on purpose.
-COMPOUND_CS = {
-    "blocking.json::blocking-basic.phase2",
-    "overexpectation.json::overexpectation-basic.phase2_compound",
-    "overshadowing.json::overshadowing-basic.training",
-    "retrospective-revaluation.json::retrospective-revaluation-backward-blocking.phase1_compound",
-    "retrospective-revaluation.json::"
-    "retrospective-revaluation-recovery-from-overshadowing.phase1_compound",
-    "super-conditioning.json::super-conditioning-basic.phase2_target",
-}
+# Core's primitives that present one CS per trial. Their ``cs`` is a stimulus
+# reference or a Compound; everywhere else it is a stimulus reference.
+TAKES_COMPOUND_CS = frozenset(
+    {
+        "PairForwardDelay",
+        "PairForwardTrace",
+        "PairSimultaneous",
+        "PairBackward",
+        "Extinction",
+        "CSOnly",
+    }
+)
 
 NODES = _fixture_nodes() + _readme_nodes()
 
@@ -120,13 +120,25 @@ def test_core_node_has_core_required_fields(where: str, node: dict[str, Any]) ->
     assert not missing, f"{where}: {node['type']} lacks Core's required {missing}"
 
 
-def test_the_pairings_with_a_compound_cs_are_the_known_ones() -> None:
-    found = {
-        where
-        for where, node in NODES
-        if node["type"] in CORE_REQUIRED and isinstance(node.get("cs"), dict)
-    }
-    assert found == COMPOUND_CS
+COMPOUND_CS_NODES = [
+    (where, node)
+    for where, node in _fixture_nodes()
+    if node["type"] in CORE_REQUIRED and isinstance(node.get("cs"), dict)
+]
+
+
+def test_compound_cs_nodes_were_collected() -> None:
+    assert COMPOUND_CS_NODES
+
+
+@pytest.mark.parametrize(
+    ("where", "node"), COMPOUND_CS_NODES, ids=[w for w, _ in COMPOUND_CS_NODES]
+)
+def test_a_compound_cs_has_the_form_core_writes(where: str, node: dict[str, Any]) -> None:
+    assert node["type"] in TAKES_COMPOUND_CS, where
+    elements = node["cs"].get("cs_list", [])
+    assert len(elements) >= 2 and all(isinstance(e, str) for e in elements), where
+    assert node["cs"] == {"type": "Compound", "cs_list": elements, "mode": "Simultaneous"}
 
 
 def test_no_trials_is_not_a_presentation() -> None:
